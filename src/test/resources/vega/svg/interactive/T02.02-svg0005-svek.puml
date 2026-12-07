@@ -1,0 +1,21 @@
+---
+output: svg
+expected-description: (2 entities)
+# The browser engine does not embed the files of the interactive mode (svg/*.css, svg/*.min.js):
+# !pragma svginteractive gives an SVG without its <style> and <script>
+skip-engines: js, wasm
+---
+@startuml
+!pragma svginteractive true
+
+component c1 {
+  portout p1
+}
+
+component c2 {
+  portin p2
+}
+
+p1 --> p2
+
+@enduml

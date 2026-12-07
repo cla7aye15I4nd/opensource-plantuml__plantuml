@@ -1,0 +1,15 @@
+---
+output: svg
+# Temporary: the browser engine has no bundle for the old aws library of the standard library
+# (only awslib*): "cannot include <aws/common>"
+skip-engines: js, wasm
+---
+@startuml
+!include <aws/common>
+!include <aws/Storage/AmazonS3/AmazonS3>
+
+AMAZONS3(s3_internal)
+AMAZONS3(s3_partner)
+
+s3_internal --> s3_partner : Replicates
+@enduml

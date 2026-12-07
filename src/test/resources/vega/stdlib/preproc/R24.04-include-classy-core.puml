@@ -1,6 +1,0 @@
----
-output: preproc
----
-@startuml
-!include <classy/core>
-@enduml
