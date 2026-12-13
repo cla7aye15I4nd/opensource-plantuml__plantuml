@@ -91,6 +91,9 @@ public class CommandDefineStateLong extends SingleLineCommand2<TimingDiagram> {
 		if (player == null) {
 			return CommandExecutionResult.error("Unknown " + playerCode);
 		}
+		final String stateError = player.cannotDefineState();
+		if (stateError != null)
+			return CommandExecutionResult.error(stateError);
 		final String label = arg.get("LABEL", 0);
 		final String stateCode = arg.get("STATE", 0);
 		player.defineState(stateCode, label);

@@ -112,7 +112,13 @@ public class CommandHighlight extends SingleLineCommand2<TimingDiagram> {
 	final protected CommandExecutionResult executeArg(TimingDiagram diagram, LineLocation location, RegexResult arg,
 			ParserPass currentPass) throws NoSuchColorException {
 		final TimeTick tickFrom = TimeTickBuilder.parseTimeTick("FROM", arg, diagram);
+		if (tickFrom == null)
+			return CommandExecutionResult.error(TimeTickBuilder.unknownTime("FROM", arg));
+
 		final TimeTick tickTo = TimeTickBuilder.parseTimeTick("TO", arg, diagram);
+		if (tickTo == null)
+			return CommandExecutionResult.error(TimeTickBuilder.unknownTime("TO", arg));
+
 		final Display display = Display.getWithNewlines(diagram.getPragma(), arg.get("CAPTION", 0));
 		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
 		return diagram.highlight(tickFrom, tickTo, display, colors);
