@@ -362,9 +362,48 @@ public class Style {
 		return ClockwiseTopRightBottomLeft.read(padding);
 	}
 
+	/**
+	 * This style's Padding for a box whose spacing predates style padding (a class,
+	 * the fields of an object), or null for "keep the historical spacing". That is
+	 * the case when no selector declares a Padding, but also when the one that wins
+	 * is the global "root { Padding ... }": many themes declare one for the other
+	 * diagrams, and honouring it here would move every themed class (issue #2622).
+	 * A Padding declared on "element", "class", "object", a stereotype... is used.
+	 */
+	public ClockwiseTopRightBottomLeft getPaddingNotFromRoot(StyleBuilder styleBuilder) {
+		if (isDeclaredNotFromRoot(PName.Padding, styleBuilder) == false)
+			return null;
+
+		return getPadding();
+	}
+
 	public ClockwiseTopRightBottomLeft getMargin() {
 		final String margin = value(PName.Margin).asString();
 		return ClockwiseTopRightBottomLeft.read(margin);
+	}
+
+	/**
+	 * The Margin counterpart of {@link #getPaddingNotFromRoot(StyleBuilder)}: this
+	 * style's Margin, or null when no selector declares one or when the one that
+	 * wins is the global "root { Margin ... }".
+	 */
+	public ClockwiseTopRightBottomLeft getMarginNotFromRoot(StyleBuilder styleBuilder) {
+		if (isDeclaredNotFromRoot(PName.Margin, styleBuilder) == false)
+			return null;
+
+		return getMargin();
+	}
+
+	private boolean isDeclaredNotFromRoot(PName name, StyleBuilder styleBuilder) {
+		if (hasValue(name) == false)
+			return false;
+
+		final Style root = styleBuilder.getMergedStyle(StyleQueries.ROOT);
+		if (root != null && root.hasValue(name)
+				&& root.value(name).getSpecificity().compareTo(value(name).getSpecificity()) == 0)
+			return false;
+
+		return true;
 	}
 
 	public HorizontalAlignment getHorizontalAlignment() {
