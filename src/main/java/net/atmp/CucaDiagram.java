@@ -80,7 +80,9 @@ import net.sourceforge.plantuml.cucadiagram.PortionShower;
 import net.sourceforge.plantuml.decoration.symbol.USymbol;
 import net.sourceforge.plantuml.dot.CucaDiagramTxtMaker;
 import net.sourceforge.plantuml.dot.GraphvizRuntimeEnvironment;
+// ::comment when JAVA8 or __MIT__ or __BSD__ or __ASL__ or __LGPL__ or __GPLV2__
 import net.sourceforge.plantuml.elk.CucaDiagramFileMakerElk;
+// ::done
 import net.sourceforge.plantuml.gantt.Failable;
 import net.sourceforge.plantuml.graphml.CucaDiagramGraphmlMaker;
 import net.sourceforge.plantuml.klimt.creole.Display;
@@ -464,6 +466,16 @@ public abstract class CucaDiagram extends TitledDiagram implements GroupHierarch
 		this.eventuallyBuildPhantomGroups(null);
 		final CucaDiagramFileMaker maker;
 
+		// ELK is plain Java: it is used on the JVM and on the TeaVM C target, but not
+		// in the JavaScript and Wasm GC engines, where "!pragma layout elk" is ignored.
+		// The platform markers must stay in this condition: TeaVM then drops ELK (and
+		// EMF) from the JavaScript and Wasm GC output.
+		// Without ELK (Java 8 build, non-EPL variants), "!pragma layout elk" is ignored.
+		// ::comment when JAVA8 or __MIT__ or __BSD__ or __ASL__ or __LGPL__ or __GPLV2__
+		if ((TeaVM.isTeaVM() == false || TeaVM.isC()) && this.isUseElk())
+			maker = new CucaDiagramFileMakerElk(this);
+		else
+		// ::done
 		if (TeaVM.isTeaVM())
 			// In the browser build, "!pragma layout smetana" selects the pure-Java
 			// layout engine; with viz-global.js loaded, the default remains the
@@ -475,8 +487,6 @@ public abstract class CucaDiagram extends TitledDiagram implements GroupHierarch
 			maker = (TeaVM.isC() || this.isUseSmetana() || net.sourceforge.plantuml.teavm.js.GraphVizEngineJs.vizMissingFallback()) ? new CucaDiagramFileMakerSmetana(this) : new CucaDiagramFileMakerTeaVM(this);
 		// maker = new CucaDiagramFileMakerSmetana(this);
 		// ::done
-		else if (this.isUseElk())
-			maker = new CucaDiagramFileMakerElk(this);
 		else if (this.isUseSmetana() || this.dotIsAvailable() == false)
 			maker = new CucaDiagramFileMakerSmetana(this);
 		else

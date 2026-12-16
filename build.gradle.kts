@@ -215,6 +215,18 @@ tasks.matching { it.name == "generateC" }.configureEach {
 }
 copyNativeSources.configure {
 	mustRunAfter("generateC")
+	// TeaVM 0.17.1 C bug: core.h defines teavm_initNewInstance without "static inline"
+	// once Class.newInstance() is reachable (it is with ELK), so every .c file that
+	// includes core.h defines it again and the link fails ("multiple definition").
+	doLast {
+		val coreH = layout.buildDirectory.file("generated/teavm/c/core.h").get().asFile
+		if (coreH.isFile) {
+			val text = coreH.readText()
+			val fixed = text.replace("    int32_t teavm_initNewInstance(", "    static inline int32_t teavm_initNewInstance(")
+			if (fixed != text)
+				coreH.writeText(fixed)
+		}
+	}
 }
 
 tasks.compileJava {
@@ -1455,3 +1467,9 @@ tasks.sonar {
 // The Vega tests on the C, JS and Wasm engines (gradle vegaCheckPrerequisites, vegaJs, vegaWasm,
 // vegaC, vegaEngines): see the comment at the top of the file
 apply(from = "gradle/vega-engines.gradle.kts")
+
+// The TeaVM compiler plugin of src/teavm/java (net.sourceforge.plantuml.teavm.emf)
+// is written against the TeaVM compiler API.
+dependencies {
+	"teavmCompileOnly"("org.teavm:teavm-core:${libs.versions.teavm.get()}")
+}
