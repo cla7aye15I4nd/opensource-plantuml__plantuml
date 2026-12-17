@@ -50,7 +50,7 @@ import net.sourceforge.plantuml.utils.LineLocation;
 public class CommandProperty extends SingleLineCommand2<NwDiagram> {
 
 	private static final Collection<String> FIRST_TOKENS = Arrays.asList( //
-			"address", "color", "description", "width");
+			"address", "arrangement", "color", "description", "width");
 
 	public CommandProperty() {
 		super(getRegexConcat());
@@ -59,7 +59,7 @@ public class CommandProperty extends SingleLineCommand2<NwDiagram> {
 	static IRegex getRegexConcat() {
 		return RegexConcat.build(CommandProperty.class.getName(), RegexLeaf.start(), //
 				RegexLeaf.spaceZeroOrMore(), //
-				new RegexLeaf(1, "NAME", "(address|color|width|description)"), //
+				new RegexLeaf(1, "NAME", "(address|arrangement|color|width|description)"), //
 				RegexLeaf.spaceZeroOrMore(), //
 				new RegexLeaf("="), //
 				RegexLeaf.spaceZeroOrMore(), //
@@ -73,7 +73,7 @@ public class CommandProperty extends SingleLineCommand2<NwDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(NwDiagram diagram, LineLocation location, RegexResult arg, ParserPass currentPass) {
-		return diagram.setProperty(arg.get("NAME", 0), arg.get("VALUE", 0));
+		return diagram.setProperty(arg.get("NAME", 0), arg.get("VALUE", 0), location);
 	}
 
 	@Override

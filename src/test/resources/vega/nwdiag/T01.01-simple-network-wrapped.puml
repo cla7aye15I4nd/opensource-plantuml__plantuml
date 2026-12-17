@@ -1,0 +1,11 @@
+---
+output: svg, utxt, atxt
+expected-description: (Nwdiag)
+---
+@startnwdiag
+nwdiag {
+  network dmz {
+      address = "210.x.x.x/24"
+  }
+}
+@endnwdiag

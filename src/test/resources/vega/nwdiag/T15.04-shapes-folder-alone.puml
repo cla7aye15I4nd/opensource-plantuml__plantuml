@@ -1,0 +1,11 @@
+---
+output: svg, utxt, atxt
+expected-description: (Nwdiag)
+---
+@startnwdiag
+nwdiag {
+  network Network {
+    Folder [shape = folder]
+  }
+}
+@endnwdiag
