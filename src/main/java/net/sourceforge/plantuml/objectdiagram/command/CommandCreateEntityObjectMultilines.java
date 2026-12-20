@@ -51,7 +51,7 @@ import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.Trim;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.creole.CreoleMode;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
@@ -136,12 +136,29 @@ public class CommandCreateEntityObjectMultilines extends CommandMultilines2<Abst
 
 	@Override
 	protected CommandExecutionResult executeNow(AbstractClassOrObjectDiagram diagram, BlocLines lines,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		lines = lines.trim().removeEmptyLines();
 		final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 		final Entity entity = executeArg0(lines.getLocation(), diagram, line0);
 		if (entity == null)
 			return CommandExecutionResult.error("No such entity");
+
+		final String stereotype = line0.get("STEREO", 0);
+		if (stereotype != null) {
+			final Stereotype newStereotype = Stereotype.build(stereotype,
+					diagram.getSkinParam().getCircledCharacterRadius(),
+					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
+					diagram.getSkinParam().getIHtmlColorSet());
+			if (newStereotype == null)
+				return CommandExecutionResult.badColor();
+			entity.setStereotype(newStereotype);
+		}
+
+		final String color = line0.get("COLOR", 0);
+		final HColor backColor = color == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(color);
+		if (color != null && backColor == null)
+			return CommandExecutionResult.badColor();
+		entity.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 
 		lines = lines.subExtract(1, 1);
 		for (StringLocated s : lines) {
@@ -154,13 +171,11 @@ public class CommandCreateEntityObjectMultilines extends CommandMultilines2<Abst
 		return CommandExecutionResult.ok();
 	}
 
-	private Entity executeArg0(LineLocation location, AbstractClassOrObjectDiagram diagram, RegexResult line0)
-			throws NoSuchColorException {
+	private Entity executeArg0(LineLocation location, AbstractClassOrObjectDiagram diagram, RegexResult line0) {
 		final String idShort = diagram.cleanId(line0.getLazzy("CODE", 0));
 		final Quark<Entity> quark = diagram.quarkInContext(true, idShort);
 
 		final String displayString = line0.getLazzy("DISPLAY", 0);
-		final String stereotype = line0.get("STEREO", 0);
 
 		Display display = Display.getWithNewlines(diagram.getPragma(), displayString);
 		if (Display.isNull(display))
@@ -170,14 +185,6 @@ public class CommandCreateEntityObjectMultilines extends CommandMultilines2<Abst
 		if (entity == null)
 			entity = diagram.reallyCreateLeaf(location, quark, display, LeafType.OBJECT, null);
 
-		if (stereotype != null)
-			entity.setStereotype(Stereotype.build(stereotype, diagram.getSkinParam().getCircledCharacterRadius(),
-					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
-					diagram.getSkinParam().getIHtmlColorSet()));
-
-		final String s = line0.get("COLOR", 0);
-		entity.setSpecificColorTOBEREMOVED(ColorType.BACK,
-				s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s));
 		return entity;
 	}
 

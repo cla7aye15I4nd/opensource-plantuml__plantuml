@@ -49,7 +49,6 @@ import net.sourceforge.plantuml.command.Trim;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.Pattern2;
@@ -118,8 +117,8 @@ public class CommandNoteLong3 extends CommandMultilines2<ActivityDiagram3> {
 	}
 
 	@Override
-	protected CommandExecutionResult executeNow(final ActivityDiagram3 diagram, BlocLines lines, ParserPass currentPass)
-			throws NoSuchColorException {
+	protected CommandExecutionResult executeNow(final ActivityDiagram3 diagram, BlocLines lines,
+			ParserPass currentPass) {
 		final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 		lines = lines.subExtract(1, 1);
 		lines = lines.removeEmptyColumns();
@@ -127,6 +126,8 @@ public class CommandNoteLong3 extends CommandMultilines2<ActivityDiagram3> {
 		final NoteType type = NoteType.defaultType(line0.get("TYPE", 0));
 		final Display note = lines.toDisplay();
 		final Colors colors = color().getColor(line0, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 
 		final String stereotypeString = line0.get("STEREO", 0);
 		Stereotype stereotype = null;

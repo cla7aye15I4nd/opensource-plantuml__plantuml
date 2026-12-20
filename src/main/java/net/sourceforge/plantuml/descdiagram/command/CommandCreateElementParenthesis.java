@@ -53,7 +53,6 @@ import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
 import net.sourceforge.plantuml.plasma.Quark;
@@ -182,7 +181,7 @@ public class CommandCreateElementParenthesis extends SingleLineCommand2<ClassDia
 
 	@Override
 	protected CommandExecutionResult executeArg(ClassDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		String codeRaw = arg.getLazzy("CODE", 0);
 		final String displayRaw = arg.getLazzy("DISPLAY", 0);
 		final String symbol = "interface";
@@ -209,10 +208,15 @@ public class CommandCreateElementParenthesis extends SingleLineCommand2<ClassDia
 				Display.getWithNewlines(diagram.getPragma(), display), type, usymbol);
 		entity.setDisplay(Display.getWithNewlines(diagram.getPragma(), display));
 
-		if (stereotype != null)
-			entity.setStereotype(Stereotype.build(stereotype, diagram.getSkinParam().getCircledCharacterRadius(),
+		if (stereotype != null) {
+			final Stereotype newStereotype = Stereotype.build(stereotype,
+					diagram.getSkinParam().getCircledCharacterRadius(),
 					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
-					diagram.getSkinParam().getIHtmlColorSet()));
+					diagram.getSkinParam().getIHtmlColorSet());
+			if (newStereotype == null)
+				return CommandExecutionResult.badColor();
+			entity.setStereotype(newStereotype);
+		}
 
 		final String urlString = arg.get(UrlBuilder.URL_KEY, 0);
 		if (urlString != null) {
@@ -222,9 +226,13 @@ public class CommandCreateElementParenthesis extends SingleLineCommand2<ClassDia
 		}
 
 		Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 		final String s = arg.get("LINECOLOR", 1);
 
-		final HColor lineColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s);
+		final HColor lineColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+		if (s != null && lineColor == null)
+			return CommandExecutionResult.badColor();
 		if (lineColor != null)
 			colors = colors.add(ColorType.LINE, lineColor);
 

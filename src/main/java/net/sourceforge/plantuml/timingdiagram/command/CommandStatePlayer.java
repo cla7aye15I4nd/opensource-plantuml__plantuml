@@ -43,8 +43,8 @@ import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
+import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.RegexConcat;
 import net.sourceforge.plantuml.regex.RegexLeaf;
@@ -127,11 +127,13 @@ public abstract class CommandStatePlayer extends SingleLineCommand2<TimingDiagra
 
 	@Override
 	final protected CommandExecutionResult executeArg(TimingDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String full = arg.get("FULL", 0);
 		final String stereotype = arg.getLazzy("STEREOTYPE", 0);
-		final HColor backColor = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet())
-				.getColor(ColorType.BACK);
+		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
+		final HColor backColor = colors.getColor(ColorType.BACK);
 
 		createPlayer(diagram, arg.get("CODE", 0), full == null ? "" : full, arg.get("COMPACT", 0) != null,
 				stereotype == null ? null : Stereotype.build(stereotype), backColor);

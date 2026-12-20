@@ -48,7 +48,7 @@ import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.IRegex;
@@ -101,7 +101,7 @@ public class CommandCreateEntity extends SingleLineCommand2<ChenEerDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(ChenEerDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		LeafType type;
 		switch (StringUtils.goLowerCase(arg.get("TYPE", 0))) {
 		case "entity":
@@ -137,7 +137,10 @@ public class CommandCreateEntity extends SingleLineCommand2<ChenEerDiagram> {
 			entity.setStereostyle(stereo);
 		}
 
-		entity.setColors(color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet()));
+		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
+		entity.setColors(colors);
 
 		diagram.pushOwner(entity);
 

@@ -53,7 +53,7 @@ import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.command.Trim;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.IRegex;
@@ -129,7 +129,7 @@ public final class CommandFactoryNote implements SingleMultiFactoryCommand<Abstr
 
 			@Override
 			protected CommandExecutionResult executeArg(final AbstractEntityDiagram diagram, LineLocation location,
-					RegexResult arg, ParserPass currentPass) throws NoSuchColorException {
+					RegexResult arg, ParserPass currentPass) {
 				final Display display = Display.getWithNewlines(diagram.getPragma(), arg.get("DISPLAY", 0));
 				return executeInternal(location, diagram, arg, display);
 			}
@@ -166,7 +166,7 @@ public final class CommandFactoryNote implements SingleMultiFactoryCommand<Abstr
 
 			@Override
 			protected CommandExecutionResult executeNow(final AbstractEntityDiagram diagram, BlocLines lines,
-					ParserPass currentPass) throws NoSuchColorException {
+					ParserPass currentPass) {
 				// StringUtils.trim(lines, false);
 				final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 				lines = lines.subExtract(1, 1).expandsNewline(false);
@@ -202,7 +202,7 @@ public final class CommandFactoryNote implements SingleMultiFactoryCommand<Abstr
 	}
 
 	private CommandExecutionResult executeInternal(LineLocation location, AbstractEntityDiagram diagram,
-			RegexResult arg, Display display) throws NoSuchColorException {
+			RegexResult arg, Display display) {
 		final String idShort = arg.get("CODE", 0);
 		final Quark<Entity> quark = diagram.quarkInContext(false, diagram.cleanId(idShort));
 
@@ -213,8 +213,10 @@ public final class CommandFactoryNote implements SingleMultiFactoryCommand<Abstr
 
 		if (TeaVM.a()) assert entity != null;
 		final String s = arg.get("COLOR", 0);
-		entity.setSpecificColorTOBEREMOVED(ColorType.BACK,
-				s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s));
+		final HColor backColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+		if (s != null && backColor == null)
+			return CommandExecutionResult.badColor();
+		entity.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 		final String stereotypeString = arg.get("STEREO", 0);
 		Stereotype stereotype = null;
 		if (stereotypeString != null) {

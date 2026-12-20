@@ -53,7 +53,6 @@ import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.CreoleMode;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
@@ -175,7 +174,7 @@ public class CommandCreateClass extends SingleLineCommand2<ClassDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(ClassDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String typeString = StringUtils.goUpperCase(arg.get("TYPE", 0));
 		final LeafType type = LeafType.getLeafType(typeString);
 		final String visibilityString = arg.get("VISIBILITY", 0);
@@ -217,6 +216,8 @@ public class CommandCreateClass extends SingleLineCommand2<ClassDiagram> {
 			final Stereotype stereotype = Stereotype.build(stereo, diagram.getSkinParam().getCircledCharacterRadius(),
 					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
 					diagram.getSkinParam().getIHtmlColorSet());
+			if (stereotype == null)
+				return CommandExecutionResult.badColor();
 			entity.setStereotype(stereotype);
 			entity.setStereostyle(stereo);
 		}
@@ -232,9 +233,13 @@ public class CommandCreateClass extends SingleLineCommand2<ClassDiagram> {
 		// entity.setCodeLine(location);
 
 		Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 		final String s = arg.get("LINECOLOR", 1);
 
-		final HColor lineColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s);
+		final HColor lineColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+		if (s != null && lineColor == null)
+			return CommandExecutionResult.badColor();
 		if (lineColor != null)
 			colors = colors.add(ColorType.LINE, lineColor);
 

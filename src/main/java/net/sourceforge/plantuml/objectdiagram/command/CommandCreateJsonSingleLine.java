@@ -51,7 +51,7 @@ import net.sourceforge.plantuml.json.JsonParser;
 import net.sourceforge.plantuml.json.JsonValue;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.creole.CreoleMode;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
@@ -134,10 +134,27 @@ public class CommandCreateJsonSingleLine extends SingleLineCommand2<AbstractEnti
 
 	@Override
 	protected CommandExecutionResult executeArg(AbstractEntityDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final Entity entity1 = executeArg0(location, diagram, arg);
 		if (entity1 == null)
 			return CommandExecutionResult.error("JSON already exists: " + arg.get("NAME", 1));
+
+		final String stereotype = arg.get("STEREO", 0);
+		if (stereotype != null) {
+			final Stereotype newStereotype = Stereotype.build(stereotype,
+					diagram.getSkinParam().getCircledCharacterRadius(),
+					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
+					diagram.getSkinParam().getIHtmlColorSet());
+			if (newStereotype == null)
+				return CommandExecutionResult.badColor();
+			entity1.setStereotype(newStereotype);
+		}
+
+		final String s = arg.get("COLOR", 0);
+		final HColor backColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+		if (s != null && backColor == null)
+			return CommandExecutionResult.badColor();
+		entity1.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 
 		final JsonValue json = getJsonValue(arg);
 
@@ -160,7 +177,7 @@ public class CommandCreateJsonSingleLine extends SingleLineCommand2<AbstractEnti
 		}
 	}
 
-	private Entity executeArg0(LineLocation location, AbstractEntityDiagram diagram, RegexResult line0) throws NoSuchColorException {
+	private Entity executeArg0(LineLocation location, AbstractEntityDiagram diagram, RegexResult line0) {
 		final String name = line0.get("NAME", 1);
 
 		final Quark<Entity> quark = diagram.quarkInContext(false, diagram.cleanId(name));
@@ -168,21 +185,12 @@ public class CommandCreateJsonSingleLine extends SingleLineCommand2<AbstractEnti
 			return null;
 
 		final String displayString = line0.get("NAME", 0);
-		final String stereotype = line0.get("STEREO", 0);
 
 		Display display = Display.getWithNewlines(diagram.getPragma(), displayString);
 		if (Display.isNull(display))
 			display = Display.getWithNewlines(diagram.getPragma(), name).withCreoleMode(CreoleMode.SIMPLE_LINE);
 
 		final Entity entity = diagram.reallyCreateLeaf(location, quark, display, LeafType.JSON, null);
-		if (stereotype != null)
-			entity.setStereotype(Stereotype.build(stereotype, diagram.getSkinParam().getCircledCharacterRadius(),
-					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
-					diagram.getSkinParam().getIHtmlColorSet()));
-
-		final String s = line0.get("COLOR", 0);
-		entity.setSpecificColorTOBEREMOVED(ColorType.BACK,
-				s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s));
 		return entity;
 	}
 

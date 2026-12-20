@@ -58,7 +58,7 @@ import net.sourceforge.plantuml.decoration.LinkType;
 import net.sourceforge.plantuml.descdiagram.command.CommandLinkElement;
 import net.sourceforge.plantuml.jaws.Jaws;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.FirstTokens;
@@ -183,8 +183,8 @@ public class CommandLinkLongActivity extends CommandMultilines2<ActivityDiagram>
 	}
 
 	@Override
-	protected CommandExecutionResult executeNow(final ActivityDiagram diagram, BlocLines lines, ParserPass currentPass)
-			throws NoSuchColorException {
+	protected CommandExecutionResult executeNow(final ActivityDiagram diagram, BlocLines lines,
+			ParserPass currentPass) {
 		lines = lines.trim();
 		final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 
@@ -197,8 +197,10 @@ public class CommandLinkLongActivity extends CommandMultilines2<ActivityDiagram>
 
 		final String stringColor = line0.get("BACKCOLOR", 0);
 		if (stringColor != null) {
-			entity1.setSpecificColorTOBEREMOVED(ColorType.BACK,
-					diagram.getSkinParam().getIHtmlColorSet().getColor(stringColor));
+			final HColor backColor = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(stringColor);
+			if (backColor == null)
+				return CommandExecutionResult.badColor();
+			entity1.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 		}
 		final StringBuilder sb = new StringBuilder();
 
@@ -267,7 +269,10 @@ public class CommandLinkLongActivity extends CommandMultilines2<ActivityDiagram>
 
 		if (lineLast.get(4) != null) {
 			String s = lineLast.get(4);
-			entity2.setSpecificColorTOBEREMOVED(ColorType.BACK, diagram.getSkinParam().getIHtmlColorSet().getColor(s));
+			final HColor backColor = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+			if (backColor == null)
+				return CommandExecutionResult.badColor();
+			entity2.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 		}
 
 		final String arrowBody1 = CommandLinkClass.notNull(line0.get("ARROW_BODY1", 0));

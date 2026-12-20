@@ -47,7 +47,6 @@ import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.RegexConcat;
 import net.sourceforge.plantuml.regex.RegexLeaf;
@@ -134,11 +133,17 @@ public class CommandGrouping extends SingleLineCommand2<SequenceDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(SequenceDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final HColorSet colorSet = diagram.getSkinParam().getIHtmlColorSet();
 
-		final HColor backColorElement = getColor(arg.get("COLORS", 0), colorSet);
-		final HColor backColorGeneral = getColor(arg.get("COLORS", 1), colorSet);
+		final String color0 = arg.get("COLORS", 0);
+		final HColor backColorElement = color0 == null ? null : colorSet.getColorOrNull(color0);
+		if (color0 != null && backColorElement == null)
+			return CommandExecutionResult.badColor();
+		final String color1 = arg.get("COLORS", 1);
+		final HColor backColorGeneral = color1 == null ? null : colorSet.getColorOrNull(color1);
+		if (color1 != null && backColorGeneral == null)
+			return CommandExecutionResult.badColor();
 
 		String type = StringUtils.goLowerCase(arg.get("TYPE", 0));
 		String comment = arg.get("COMMENT", 0);
@@ -162,12 +167,6 @@ public class CommandGrouping extends SingleLineCommand2<SequenceDiagram> {
 			return CommandExecutionResult.error("Cannot create group");
 
 		return CommandExecutionResult.ok();
-	}
-
-	private HColor getColor(String color, HColorSet colorSet) throws NoSuchColorException {
-		if (color == null)
-			return null;
-		return colorSet.getColor(color);
 	}
 
 	@Override

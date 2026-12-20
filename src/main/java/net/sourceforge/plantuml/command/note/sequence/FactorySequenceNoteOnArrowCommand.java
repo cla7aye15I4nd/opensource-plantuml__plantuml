@@ -51,9 +51,9 @@ import net.sourceforge.plantuml.command.Trim;
 import net.sourceforge.plantuml.command.note.SingleMultiFactoryCommand;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.Pattern2;
@@ -127,7 +127,7 @@ public final class FactorySequenceNoteOnArrowCommand implements SingleMultiFacto
 
 			@Override
 			protected CommandExecutionResult executeArg(final SequenceDiagram diagram, LineLocation location,
-					RegexResult arg, ParserPass currentPass) throws NoSuchColorException {
+					RegexResult arg, ParserPass currentPass) {
 				final Display display = Display.getWithNewlines(diagram.getPragma(), arg.get("NOTE", 0));
 				return executeInternal(diagram, arg, diagram.manageVariable(display));
 			}
@@ -213,7 +213,7 @@ public final class FactorySequenceNoteOnArrowCommand implements SingleMultiFacto
 
 			@Override
 			protected CommandExecutionResult executeNow(final SequenceDiagram diagram, BlocLines lines,
-					ParserPass currentPass) throws NoSuchColorException {
+					ParserPass currentPass) {
 				final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 				lines = lines.subExtract(1, 1).expandsNewline(false);
 				lines = lines.removeEmptyColumns();
@@ -224,8 +224,7 @@ public final class FactorySequenceNoteOnArrowCommand implements SingleMultiFacto
 		};
 	}
 
-	private CommandExecutionResult executeInternal(SequenceDiagram diagram, final RegexResult line0, Display display)
-			throws NoSuchColorException {
+	private CommandExecutionResult executeInternal(SequenceDiagram diagram, final RegexResult line0, Display display) {
 		final EventWithNote event = diagram.getLastEventWithNote();
 		if (event == null)
 			return CommandExecutionResult.ok();
@@ -239,14 +238,18 @@ public final class FactorySequenceNoteOnArrowCommand implements SingleMultiFacto
 
 		final NoteStyle style = NoteStyle.getNoteStyle(line0.get("STYLE", 0));
 		final String backcolor0 = line0.get("COLOR", 0);
-		Colors colors = Colors.empty().add(ColorType.BACK,
-				backcolor0 == null ? null : HColorSet.instance().getColor(backcolor0));
+		final HColor backColor = backcolor0 == null ? null : HColorSet.instance().getColorOrNull(backcolor0);
+		if (backcolor0 != null && backColor == null)
+			return CommandExecutionResult.badColor();
+		Colors colors = Colors.empty().add(ColorType.BACK, backColor);
 		final Note note = new Note(display, position, style, diagram.getSkinParam().getCurrentStyleBuilder());
 		final String stereotypeString = line0.getLazzy("STEREO", 0);
 		if (stereotypeString != null) {
 			final Stereotype stereotype = Stereotype.build(stereotypeString);
 			colors = colors.applyStereotypeForNote(stereotype, diagram.getSkinParam(), ColorParam.noteBackground,
 					ColorParam.noteBorder);
+			if (colors == null)
+				return CommandExecutionResult.badColor();
 			note.setStereotype(stereotype);
 		}
 		note.setUrl(url);

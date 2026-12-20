@@ -46,7 +46,6 @@ import net.sourceforge.plantuml.klimt.UStroke;
 import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.CreoleMode;
 import net.sourceforge.plantuml.klimt.creole.SheetBuilder;
 import net.sourceforge.plantuml.klimt.font.FontConfiguration;
@@ -280,7 +279,7 @@ public class SkinParamDelegator implements ISkinParam {
 	}
 
 	@Override
-	public Colors getColors(ColorParam param, Stereotype stereotype) throws NoSuchColorException {
+	public Colors getColors(ColorParam param, Stereotype stereotype) {
 		return skinParam.getColors(param, stereotype);
 	}
 

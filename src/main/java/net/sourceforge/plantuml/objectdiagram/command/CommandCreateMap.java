@@ -57,7 +57,6 @@ import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.CreoleMode;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
@@ -162,13 +161,40 @@ public class CommandCreateMap extends CommandMultilines2<AbstractEntityDiagram> 
 	}
 
 	@Override
-	protected CommandExecutionResult executeNow(AbstractEntityDiagram diagram, BlocLines lines, ParserPass currentPass)
-			throws NoSuchColorException {
+	protected CommandExecutionResult executeNow(AbstractEntityDiagram diagram, BlocLines lines,
+			ParserPass currentPass) {
 		lines = lines.trim().removeEmptyLines();
 		final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 		final Entity entity1 = executeArg0(lines.getLocation(), diagram, line0);
 		if (entity1 == null)
 			return CommandExecutionResult.error("Map already exists: " + line0.get("NAME", 1));
+
+		final String stereotype = line0.get("STEREO", 0);
+		if (stereotype != null) {
+			final Stereotype newStereotype = Stereotype.build(stereotype,
+					diagram.getSkinParam().getCircledCharacterRadius(),
+					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
+					diagram.getSkinParam().getIHtmlColorSet());
+			if (newStereotype == null)
+				return CommandExecutionResult.badColor();
+			entity1.setStereotype(newStereotype);
+		}
+
+		Colors colors = color().getColor(line0, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
+		final String s = line0.get("LINECOLOR", 1);
+
+		final HColor lineColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+		if (s != null && lineColor == null)
+			return CommandExecutionResult.badColor();
+		if (lineColor != null)
+			colors = colors.add(ColorType.LINE, lineColor);
+
+		if (line0.get("LINECOLOR", 0) != null)
+			colors = colors.addLegacyStroke(line0.get("LINECOLOR", 0));
+
+		entity1.setColors(colors);
 
 		lines = lines.subExtract(1, 1);
 		for (StringLocated sl : lines) {
@@ -200,13 +226,11 @@ public class CommandCreateMap extends CommandMultilines2<AbstractEntityDiagram> 
 		return CommandExecutionResult.ok();
 	}
 
-	private Entity executeArg0(LineLocation location, AbstractEntityDiagram diagram, RegexResult line0)
-			throws NoSuchColorException {
+	private Entity executeArg0(LineLocation location, AbstractEntityDiagram diagram, RegexResult line0) {
 		final String name = line0.get("NAME", 1);
 
 		final Quark<Entity> quark = diagram.quarkInContext(true, diagram.cleanId(name));
 		final String displayString = line0.get("NAME", 0);
-		final String stereotype = line0.get("STEREO", 0);
 
 		if (quark.getData() != null)
 			return null;
@@ -216,22 +240,6 @@ public class CommandCreateMap extends CommandMultilines2<AbstractEntityDiagram> 
 			display = Display.getWithNewlines(diagram.getPragma(), name).withCreoleMode(CreoleMode.SIMPLE_LINE);
 
 		final Entity entity = diagram.reallyCreateLeaf(location, quark, display, LeafType.MAP, null);
-		if (stereotype != null)
-			entity.setStereotype(Stereotype.build(stereotype, diagram.getSkinParam().getCircledCharacterRadius(),
-					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
-					diagram.getSkinParam().getIHtmlColorSet()));
-
-		Colors colors = color().getColor(line0, diagram.getSkinParam().getIHtmlColorSet());
-		final String s = line0.get("LINECOLOR", 1);
-
-		final HColor lineColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s);
-		if (lineColor != null)
-			colors = colors.add(ColorType.LINE, lineColor);
-
-		if (line0.get("LINECOLOR", 0) != null)
-			colors = colors.addLegacyStroke(line0.get("LINECOLOR", 0));
-
-		entity.setColors(colors);
 
 		return entity;
 	}

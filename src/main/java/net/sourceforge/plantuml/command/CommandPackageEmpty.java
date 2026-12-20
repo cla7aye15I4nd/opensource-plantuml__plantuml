@@ -44,7 +44,7 @@ import net.sourceforge.plantuml.abel.GroupType;
 import net.sourceforge.plantuml.annotation.Explain;
 import net.sourceforge.plantuml.classdiagram.AbstractEntityDiagram;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.IRegex;
@@ -109,7 +109,7 @@ public class CommandPackageEmpty extends SingleLineCommand2<AbstractEntityDiagra
 
 	@Override
 	protected CommandExecutionResult executeArg(AbstractEntityDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String idShort;
 		final String display;
 		if (arg.get("CODE", 0) == null) {
@@ -131,8 +131,12 @@ public class CommandPackageEmpty extends SingleLineCommand2<AbstractEntityDiagra
 			return status;
 		final Entity p = diagram.getCurrentGroup();
 		final String color = arg.get("COLOR", 0);
-		if (color != null)
-			p.setSpecificColorTOBEREMOVED(ColorType.BACK, diagram.getSkinParam().getIHtmlColorSet().getColor(color));
+		if (color != null) {
+			final HColor backColor = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(color);
+			if (backColor == null)
+				return CommandExecutionResult.badColor();
+			p.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
+		}
 
 		diagram.endGroup();
 		return CommandExecutionResult.ok();

@@ -50,7 +50,6 @@ import net.sourceforge.plantuml.descdiagram.DescriptionDiagram;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
 import net.sourceforge.plantuml.plasma.Quark;
@@ -134,8 +133,8 @@ public class CommandArchimatePackage extends SingleLineCommand2<DescriptionDiagr
 	}
 
 	@Override
-	protected CommandExecutionResult executeArg(DescriptionDiagram diagram, LineLocation location, RegexResult arg, ParserPass currentPass)
-			throws NoSuchColorException {
+	protected CommandExecutionResult executeArg(DescriptionDiagram diagram, LineLocation location, RegexResult arg,
+			ParserPass currentPass) {
 		final String codeRaw = arg.getLazzy("CODE", 0);
 
 		final Quark<Entity> quark = diagram.quarkInContext(true, diagram.cleanId(codeRaw));
@@ -156,13 +155,19 @@ public class CommandArchimatePackage extends SingleLineCommand2<DescriptionDiagr
 
 		p.setDisplay(Display.getWithNewlines(diagram.getPragma(), display));
 
-		if (icon != null)
-			p.setStereotype(
-					Stereotype.build("<<$archimate/" + icon + ">>", diagram.getSkinParam().getCircledCharacterRadius(),
-							diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
-							diagram.getSkinParam().getIHtmlColorSet()));
+		if (icon != null) {
+			final Stereotype newStereotype = Stereotype.build("<<$archimate/" + icon + ">>",
+					diagram.getSkinParam().getCircledCharacterRadius(),
+					diagram.getSkinParam().getFont(null, false, FontParam.CIRCLED_CHARACTER),
+					diagram.getSkinParam().getIHtmlColorSet());
+			if (newStereotype == null)
+				return CommandExecutionResult.badColor();
+			p.setStereotype(newStereotype);
+		}
 
 		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 		p.setColors(colors);
 
 		return CommandExecutionResult.ok();

@@ -40,7 +40,6 @@ import java.util.Objects;
 
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.style.ISkinParam;
 import net.sourceforge.plantuml.style.PName;
 import net.sourceforge.plantuml.style.Style;
@@ -84,7 +83,10 @@ public class HtmlColorAndStyle {
 		return StyleQueries.ACTIVITYDIAG_ARROW;
 	}
 
-	public static HtmlColorAndStyle build(ISkinParam skinParam, String definition) throws NoSuchColorException {
+	/**
+	 * @return the color and style, or <code>null</code> when the color is unknown
+	 */
+	public static HtmlColorAndStyle build(ISkinParam skinParam, String definition) {
 
 		final Style style = skinParam.getCurrentStyleBuilder().getMergedStyle(getDefaultStyleDefinitionArrow());
 		HColor arrowColor = style.value(PName.LineColor).asColor(skinParam.getIHtmlColorSet());
@@ -98,7 +100,9 @@ public class HtmlColorAndStyle {
 				linkStyle = tmpStyle;
 				continue;
 			}
-			final HColor tmpColor = s == null ? null : set.getColor(s);
+			final HColor tmpColor = s == null ? null : set.getColorOrNull(s);
+			if (s != null && tmpColor == null)
+				return null;
 			if (tmpColor != null)
 				arrowColor = tmpColor;
 

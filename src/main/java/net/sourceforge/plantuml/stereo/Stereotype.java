@@ -45,7 +45,6 @@ import java.util.regex.Pattern;
 
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.font.UFont;
 import net.sourceforge.plantuml.klimt.shape.TextBlock;
 import net.sourceforge.plantuml.klimt.sprite.Sprite;
@@ -91,10 +90,15 @@ public class Stereotype implements CharSequence {
 		return new Stereotype(automaticPackageStyle, label, decoration, 0, null);
 	}
 
-	public static Stereotype build(String label, double radius, UFont circledFont, HColorSet htmlColorSet)
-			throws NoSuchColorException {
+	/**
+	 * @return the stereotype, or <code>null</code> when the color of its circle is
+	 *         unknown
+	 */
+	public static Stereotype build(String label, double radius, UFont circledFont, HColorSet htmlColorSet) {
 		checkLabel(label);
 		final StereotypeDecoration decoration = StereotypeDecoration.buildComplex(label, htmlColorSet);
+		if (decoration == null)
+			return null;
 		return new Stereotype(true, label, decoration, radius, circledFont);
 	}
 

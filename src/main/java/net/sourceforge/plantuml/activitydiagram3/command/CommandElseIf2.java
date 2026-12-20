@@ -49,7 +49,6 @@ import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.RegexConcat;
@@ -142,20 +141,26 @@ public class CommandElseIf2 extends SingleLineCommand2<ActivityDiagram3> {
 
 	@Override
 	protected CommandExecutionResult executeArg(ActivityDiagram3 diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		if (arg.get("COLOR", 0) != null)
 			diagram.addWarning(new Warning("This syntax is deprecated, you must add <<" + arg.get("COLOR", 0)
 					+ ">> at the end of the line"));
 
 		final Stereogroup stereogroup = Stereogroup.build(arg);
 		final Colors colors = stereogroup.getInnerColors(diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 
 		String test = arg.get("TEST", 0);
 		if (test.length() == 0)
 			test = null;
 
 		final LinkRendering incoming = CommandBackward3.getBackRendering(diagram, arg, "INCOMING");
+		if (incoming == null)
+			return CommandExecutionResult.badColor();
 		final LinkRendering when = CommandBackward3.getBackRendering(diagram, arg, "WHEN");
+		if (when == null)
+			return CommandExecutionResult.badColor();
 
 		final HColor color = colors.getColor(ColorType.BACK);
 		return diagram.elseIf(incoming, Display.getWithNewlines(diagram.getPragma(), test), when, color);

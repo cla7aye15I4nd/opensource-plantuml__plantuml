@@ -40,7 +40,6 @@ import net.sourceforge.plantuml.command.CommandExecutionResult;
 import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.RegexResult;
@@ -70,7 +69,7 @@ abstract class CommandExoArrowAny extends SingleLineCommand2<SequenceDiagram> {
 
 	@Override
 	final protected CommandExecutionResult executeArg(SequenceDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String body = arg.getLazzy("ARROW_BODYA", 0) + arg.getLazzy("ARROW_BODYB", 0);
 		final String dressing = arg.getLazzy("ARROW_DRESSING", 0);
 		final Participant p = diagram.getOrCreateParticipant(location,
@@ -99,6 +98,8 @@ abstract class CommandExoArrowAny extends SingleLineCommand2<SequenceDiagram> {
 
 		config = config.withPart(getArrowPart(dressing, messageExoType));
 		config = CommandArrow.applyStyle(arg.getLazzy("ARROW_STYLE", 0), config);
+		if (config == null)
+			return CommandExecutionResult.badColor();
 
 		final String activationSpec = arg.get("ACTIVATION", 0);
 
@@ -155,7 +156,9 @@ abstract class CommandExoArrowAny extends SingleLineCommand2<SequenceDiagram> {
 
 		final String s = arg.get("LIFECOLOR", 0);
 
-		final HColor activationColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColor(s);
+		final HColor activationColor = s == null ? null : diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+		if (s != null && activationColor == null)
+			return CommandExecutionResult.badColor();
 
 		if (activationSpec != null) {
 			switch (activationSpec.charAt(0)) {

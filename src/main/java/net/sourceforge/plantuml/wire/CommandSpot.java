@@ -44,7 +44,6 @@ import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.RegexConcat;
 import net.sourceforge.plantuml.regex.RegexLeaf;
@@ -93,13 +92,16 @@ public class CommandSpot extends SingleLineCommand2<WireDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(WireDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String name = arg.get("NAME", 0);
 
 		final String stringColor = arg.get("COLOR", 0);
 		HColor color = null;
-		if (stringColor != null)
-			color = HColorSet.instance().getColor(stringColor);
+		if (stringColor != null) {
+			color = HColorSet.instance().getColorOrNull(stringColor);
+			if (color == null)
+				return CommandExecutionResult.badColor();
+		}
 
 		final String x = arg.get("X", 0);
 		final String y = arg.get("Y", 0);

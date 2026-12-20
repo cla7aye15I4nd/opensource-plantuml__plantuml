@@ -48,7 +48,6 @@ import net.sourceforge.plantuml.command.MultilinesStrategy;
 import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.Trim;
 import net.sourceforge.plantuml.klimt.color.HColor;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.Pattern2;
 import net.sourceforge.plantuml.regex.RegexConcat;
@@ -108,8 +107,7 @@ public class CommandMindMapOrgmodeMultiline extends CommandMultilines2<MindMapDi
 	}
 
 	@Override
-	protected CommandExecutionResult executeNow(MindMapDiagram diagram, BlocLines lines, ParserPass currentPass)
-			throws NoSuchColorException {
+	protected CommandExecutionResult executeNow(MindMapDiagram diagram, BlocLines lines, ParserPass currentPass) {
 		final String firstLine = lines.getFirst().getString();
 		final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 
@@ -123,8 +121,11 @@ public class CommandMindMapOrgmodeMultiline extends CommandMultilines2<MindMapDi
 		final String type = line0.get("TYPE", 0);
 		final String stringColor = line0.get("BACKCOLOR", 0);
 		HColor backColor = null;
-		if (stringColor != null)
-			backColor = diagram.getSkinParam().getIHtmlColorSet().getColor(stringColor);
+		if (stringColor != null) {
+			backColor = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(stringColor);
+			if (backColor == null)
+				return CommandExecutionResult.badColor();
+		}
 
 		// The indentation before the markers is part of the type, as in CommandMindMapOrgmode
 		final int level = diagram.getSmartLevel(firstLine.substring(0, firstLine.indexOf(type)) + type);

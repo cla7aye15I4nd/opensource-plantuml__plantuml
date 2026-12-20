@@ -54,7 +54,7 @@ import net.sourceforge.plantuml.decoration.LinkType;
 import net.sourceforge.plantuml.descdiagram.command.CommandLinkElement;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.FirstTokens;
@@ -252,7 +252,7 @@ public class CommandLinkActivity extends SingleLineCommand2<ActivityDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(ActivityDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final Entity entity1 = getEntity(location, diagram, arg, true);
 
 		if (entity1 == null)
@@ -263,7 +263,10 @@ public class CommandLinkActivity extends SingleLineCommand2<ActivityDiagram> {
 
 		if (arg.get("BACKCOLOR", 0) != null) {
 			String s = arg.get("BACKCOLOR", 0);
-			entity1.setSpecificColorTOBEREMOVED(ColorType.BACK, diagram.getSkinParam().getIHtmlColorSet().getColor(s));
+			final HColor backColor = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+			if (backColor == null)
+				return CommandExecutionResult.badColor();
+			entity1.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 		}
 
 		final Entity entity2 = getEntity(location, diagram, arg, false);
@@ -274,7 +277,10 @@ public class CommandLinkActivity extends SingleLineCommand2<ActivityDiagram> {
 
 		if (arg.get("BACKCOLOR2", 0) != null) {
 			String s = arg.get("BACKCOLOR2", 0);
-			entity2.setSpecificColorTOBEREMOVED(ColorType.BACK, diagram.getSkinParam().getIHtmlColorSet().getColor(s));
+			final HColor backColor = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull(s);
+			if (backColor == null)
+				return CommandExecutionResult.badColor();
+			entity2.setSpecificColorTOBEREMOVED(ColorType.BACK, backColor);
 		}
 		if (arg.get("STEREOTYPE2", 0) != null)
 			entity2.setStereotype(Stereotype.build(arg.get("STEREOTYPE2", 0)));

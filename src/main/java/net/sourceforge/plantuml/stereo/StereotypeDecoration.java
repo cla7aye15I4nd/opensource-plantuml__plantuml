@@ -42,7 +42,6 @@ import net.sourceforge.plantuml.StringUtils;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
 import net.sourceforge.plantuml.klimt.color.HColors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Parser;
 import net.sourceforge.plantuml.klimt.sprite.SpriteUtils;
 import net.sourceforge.plantuml.regex.Matcher2;
@@ -140,7 +139,11 @@ public class StereotypeDecoration {
 		return new StereotypeDecoration(name, null, '\0', spriteName, spriteScale);
 	}
 
-	public static StereotypeDecoration buildComplex(String full, HColorSet htmlColorSet) throws NoSuchColorException {
+	/**
+	 * @return the decoration, or <code>null</code> when the color of its circle is
+	 *         unknown
+	 */
+	public static StereotypeDecoration buildComplex(String full, HColorSet htmlColorSet) {
 
 		String label = "";
 		HColor htmlColor = null;
@@ -160,7 +163,9 @@ public class StereotypeDecoration {
 					name = "";
 
 				final String colName = mCircleSprite.get("COLOR", 0);
-				final HColor col = colName == null ? null : htmlColorSet.getColor(colName);
+				final HColor col = colName == null ? null : htmlColorSet.getColorOrNull(colName);
+				if (colName != null && col == null)
+					return null;
 				htmlColor = col == null ? HColors.BLACK : col;
 				character = '\0';
 				spriteName = mCircleSprite.get("NAME", 0);
@@ -172,7 +177,9 @@ public class StereotypeDecoration {
 					name = "";
 
 				final String colName = mCircleChar.get("COLOR", 0);
-				htmlColor = colName == null ? null : htmlColorSet.getColor(colName);
+				htmlColor = colName == null ? null : htmlColorSet.getColorOrNull(colName);
+				if (colName != null && htmlColor == null)
+					return null;
 				character = mCircleChar.get("CHAR", 0).charAt(0);
 			}
 

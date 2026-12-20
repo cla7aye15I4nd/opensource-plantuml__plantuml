@@ -52,7 +52,6 @@ import net.sourceforge.plantuml.command.note.SingleMultiFactoryCommand;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.Pattern2;
@@ -152,7 +151,7 @@ public final class FactorySequenceNoteCommand implements SingleMultiFactoryComma
 
 			@Override
 			protected CommandExecutionResult executeNow(final SequenceDiagram diagram, BlocLines lines,
-					ParserPass currentPass) throws NoSuchColorException {
+					ParserPass currentPass) {
 				final RegexResult line0 = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 				lines = lines.subExtract(1, 1);
 				lines = lines.removeEmptyColumns().expandsNewline(false);
@@ -178,7 +177,7 @@ public final class FactorySequenceNoteCommand implements SingleMultiFactoryComma
 
 			@Override
 			protected CommandExecutionResult executeArg(final SequenceDiagram diagram, LineLocation location,
-					RegexResult arg, ParserPass currentPass) throws NoSuchColorException {
+					RegexResult arg, ParserPass currentPass) {
 				final Display display = Display.getWithNewlines(diagram.getPragma(), arg.get("NOTE", 0));
 				return executeInternal(location, diagram, arg, diagram.manageVariable(display));
 			}
@@ -237,7 +236,7 @@ public final class FactorySequenceNoteCommand implements SingleMultiFactoryComma
 	}
 
 	private CommandExecutionResult executeInternal(LineLocation location, SequenceDiagram diagram, RegexResult arg,
-			Display display) throws NoSuchColorException {
+			Display display) {
 		final Participant p = diagram.getOrCreateParticipant(location,
 				StringUtils.eventuallyRemoveStartingAndEndingDoubleQuote(arg.get("PARTICIPANT", 0)));
 
@@ -249,11 +248,15 @@ public final class FactorySequenceNoteCommand implements SingleMultiFactoryComma
 
 			final Note note = new Note(p, position, display, diagram.getSkinParam().getCurrentStyleBuilder());
 			Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+			if (colors == null)
+				return CommandExecutionResult.badColor();
 			final String stereotypeString = arg.getLazzy("STEREO", 0);
 			if (stereotypeString != null) {
 				final Stereotype stereotype = Stereotype.build(stereotypeString);
 				colors = colors.applyStereotypeForNote(stereotype, diagram.getSkinParam(), ColorParam.noteBackground,
 						ColorParam.noteBorder);
+				if (colors == null)
+					return CommandExecutionResult.badColor();
 				note.setStereotype(stereotype);
 			}
 			note.setColors(colors);

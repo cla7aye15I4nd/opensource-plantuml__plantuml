@@ -43,7 +43,7 @@ import net.sourceforge.plantuml.chart.ChartSeries;
 import net.sourceforge.plantuml.command.CommandExecutionResult;
 import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.SingleLineCommand2;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
+import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.regex.IRegex;
 import net.sourceforge.plantuml.regex.RegexConcat;
 import net.sourceforge.plantuml.regex.RegexLeaf;
@@ -95,7 +95,7 @@ public class CommandChartRadar extends SingleLineCommand2<ChartDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(ChartDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String stereo = arg.get("STEREO", 0);
 		final String name = ChartSeriesName.get(arg);
 		final String colorStr = arg.get("COLOR", 0);
@@ -110,8 +110,12 @@ public class CommandChartRadar extends SingleLineCommand2<ChartDiagram> {
 		data.applyTo(series);
 		if (stereo != null)
 			series.setStereotype(Stereotype.build(stereo));
-		if (colorStr != null)
-			series.setColor(diagram.getSkinParam().getIHtmlColorSet().getColor("#" + colorStr));
+		if (colorStr != null) {
+			final HColor color = diagram.getSkinParam().getIHtmlColorSet().getColorOrNull("#" + colorStr);
+			if (color == null)
+				return CommandExecutionResult.badColor();
+			series.setColor(color);
+		}
 		if (arg.get("LABELS", 0) != null)
 			series.setShowLabels(true);
 

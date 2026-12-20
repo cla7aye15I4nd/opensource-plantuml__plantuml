@@ -65,7 +65,6 @@ import net.sourceforge.plantuml.klimt.color.Colors;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColorSet;
 import net.sourceforge.plantuml.klimt.color.HColors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.CreoleMode;
 import net.sourceforge.plantuml.klimt.creole.Parser;
 import net.sourceforge.plantuml.klimt.creole.SheetBuilder;
@@ -426,19 +425,19 @@ public class SkinParam implements ISkinParam {
 	}
 
 	@Override
-	public Colors getColors(ColorParam param, Stereotype stereotype) throws NoSuchColorException {
+	public Colors getColors(ColorParam param, Stereotype stereotype) {
 		if (stereotype != null) {
 			checkStereotype(stereotype);
 			final String value2 = getValue(param.name() + "color" + stereotype.getLabel(Guillemet.DOUBLE_COMPARATOR));
 			if (value2 != null)
-				return new Colors(value2, getIHtmlColorSet(), param.getColorType());
+				return Colors.parse(value2, getIHtmlColorSet(), param.getColorType());
 
 		}
 		final String value = getValue(getParamName(param, false));
 		if (value == null)
 			return Colors.empty();
 
-		return new Colors(value, getIHtmlColorSet(), param.getColorType());
+		return Colors.parse(value, getIHtmlColorSet(), param.getColorType());
 	}
 
 	private String getParamName(ColorParam param, boolean clickable) {

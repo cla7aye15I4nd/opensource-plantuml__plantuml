@@ -47,7 +47,6 @@ import net.sourceforge.plantuml.command.ParserPass;
 import net.sourceforge.plantuml.command.Trim;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.klimt.font.FontParam;
 import net.sourceforge.plantuml.klimt.font.UFont;
@@ -133,8 +132,7 @@ public class CommandParticipantMultilines extends CommandMultilines2<SequenceDia
 	}
 
 	@Override
-	protected CommandExecutionResult executeNow(SequenceDiagram diagram, BlocLines lines, ParserPass currentPass)
-			throws NoSuchColorException {
+	protected CommandExecutionResult executeNow(SequenceDiagram diagram, BlocLines lines, ParserPass currentPass) {
 
 		final RegexResult arg = getStartingPattern().matcher(lines.getFirst().getTrimmed().getString());
 
@@ -161,8 +159,11 @@ public class CommandParticipantMultilines extends CommandMultilines2<SequenceDia
 			final ISkinParam skinParam = diagram.getSkinParam();
 			final boolean stereotypePositionTop = skinParam.stereotypePositionTop();
 			final UFont font = skinParam.getFont(null, false, FontParam.CIRCLED_CHARACTER);
-			participant.setStereotype(Stereotype.build(stereotype, skinParam.getCircledCharacterRadius(), font,
-					diagram.getSkinParam().getIHtmlColorSet()), stereotypePositionTop);
+			final Stereotype newStereotype = Stereotype.build(stereotype, skinParam.getCircledCharacterRadius(),
+					font, diagram.getSkinParam().getIHtmlColorSet());
+			if (newStereotype == null)
+				return CommandExecutionResult.badColor();
+			participant.setStereotype(newStereotype, stereotypePositionTop);
 		}
 
 		final String urlString = arg.get(UrlBuilder.URL_KEY, 0);

@@ -51,7 +51,6 @@ import net.sourceforge.plantuml.decoration.LinkType;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.FirstTokens;
@@ -105,7 +104,7 @@ public class CommandCreateAttribute extends SingleLineCommand2<ChenEerDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(ChenEerDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final Entity owner = diagram.peekOwner();
 		if (owner == null) {
 			return CommandExecutionResult
@@ -124,6 +123,8 @@ public class CommandCreateAttribute extends SingleLineCommand2<ChenEerDiagram> {
 		final boolean composite = arg.get("COMPOSITE", 0) != null;
 
 		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 
 		Entity entity = quark.getData();
 		if (entity == null) {

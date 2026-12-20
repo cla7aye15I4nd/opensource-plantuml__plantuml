@@ -56,7 +56,6 @@ import net.sourceforge.plantuml.descdiagram.DescriptionDiagram;
 import net.sourceforge.plantuml.klimt.color.ColorParser;
 import net.sourceforge.plantuml.klimt.color.ColorType;
 import net.sourceforge.plantuml.klimt.color.Colors;
-import net.sourceforge.plantuml.klimt.color.NoSuchColorException;
 import net.sourceforge.plantuml.klimt.creole.Display;
 import net.sourceforge.plantuml.plasma.Quark;
 import net.sourceforge.plantuml.regex.FirstTokens;
@@ -313,7 +312,7 @@ public class CommandLinkElement extends SingleLineCommand2<DescriptionDiagram> {
 
 	@Override
 	protected CommandExecutionResult executeArg(DescriptionDiagram diagram, LineLocation location, RegexResult arg,
-			ParserPass currentPass) throws NoSuchColorException {
+			ParserPass currentPass) {
 		final String ent1 = arg.get("ENT1", 0);
 		final String ent2 = arg.get("ENT2", 0);
 		final String ent1clean = diagram.cleanId(ent1);
@@ -355,7 +354,10 @@ public class CommandLinkElement extends SingleLineCommand2<DescriptionDiagram> {
 			link = link.getInv();
 
 		link.setLinkArrow(labels.getLinkArrow());
-		link.setColors(color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet()));
+		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
+		link.setColors(colors);
 		link.applyStyle(arg.getLazzy("ARROW_STYLE", 0));
 		if (arg.get("STEREOTYPE", 0) != null) {
 			final Stereotype stereotype = Stereotype.build(arg.get("STEREOTYPE", 0));
@@ -410,7 +412,7 @@ public class CommandLinkElement extends SingleLineCommand2<DescriptionDiagram> {
 	// that dot keeps them aligned.
 	private CommandExecutionResult createLinkWithLabelNode(DescriptionDiagram diagram, LineLocation location,
 			RegexResult arg, Entity cl1, Entity cl2, Display label, LinkType linkType, int length, Direction dir,
-			Labels labels) throws NoSuchColorException {
+			Labels labels) {
 
 		final Entity labelNode = createLabelNode(diagram, location, label);
 
@@ -434,6 +436,8 @@ public class CommandLinkElement extends SingleLineCommand2<DescriptionDiagram> {
 		}
 
 		final Colors colors = color().getColor(arg, diagram.getSkinParam().getIHtmlColorSet());
+		if (colors == null)
+			return CommandExecutionResult.badColor();
 		final String arrowStyle = arg.getLazzy("ARROW_STYLE", 0);
 		final Stereotype stereotype = arg.get("STEREOTYPE", 0) == null ? null
 				: Stereotype.build(arg.get("STEREOTYPE", 0));
